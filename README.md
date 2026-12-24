@@ -1,113 +1,46 @@
-# F3 Nation — Developer Onboarding
+# F3 Nation — Contributor Guide
 
-> This is the `.github` repository for the **F3-Nation** organization. The [`profile/README.md`](profile/README.md) is displayed on our [GitHub org homepage](https://github.com/F3-Nation) and serves as the front door for new contributors. This README contains additional detail for developers getting set up.
+> This is the `.github` repository for the **F3-Nation** organization. [`profile/README.md`](profile/README.md) is shown on the [GitHub org homepage](https://github.com/F3-Nation) and maps out what we build. This guide covers how to start contributing.
 
 ---
 
 ## Getting Started
 
-1. **Read the [org homepage](https://github.com/F3-Nation)** to understand the landscape — what we build, who uses it, and how it all fits together.
-2. **Pick a repo** that interests you (see the [Repository Guide](profile/README.md#repository-guide)).
-3. **Clone it and follow the repo's README** for local setup instructions.
-4. **Find an issue** to work on, or open one if you spot something that could be better.
-5. **Open a pull request** — we review everything and are happy to help.
-
-### Prerequisites You'll Encounter
-
-Most of our repos use one or both of these:
-
-| Stack | You'll Need |
-|-------|------------|
-| **TypeScript apps** (monorepo, map, PAX Vault, Codex, etc.) | Node.js 18+, PNPM |
-| **Python apps** (Slack bot) | Python 3.11+, Poetry, Docker |
-
-For database access during development, check the repo-specific README — some repos use local Docker Postgres, others connect to shared dev instances.
+1. **Find the repo** for what you want to work on in the [Repository Guide](profile/README.md#repository-guide). If you're not sure, it's probably the [f3-nation monorepo](https://github.com/F3-Nation/f3-nation).
+2. **Follow that repo's README** to set up your machine. Each README lists the tools to install and how to run the app locally.
+3. **Read the repo's `AGENTS.md` and `docs/` folder** if it has them. They hold the repo's rules for code, tests, commits and pull requests, and they apply whether or not you use an AI assistant.
+4. **Pick an issue**, or open one if you spot something that could be better. Issues labeled `good first issue` are a good place to start.
+5. **Open a pull request.** We review everything and are happy to help.
 
 ---
 
-## Architecture Overview
+## Where Things Run
 
-Almost everything runs on **Google Cloud Platform**:
+Most of our apps run on **Google Cloud Platform**: web apps and the API on **Cloud Run**, the shared database on **Cloud SQL (PostgreSQL)**. Some apps use **Firebase** or **GitHub Pages** for hosting. Each repo's README says where its app runs and how it is deployed.
 
-- **Cloud Run** — hosts our APIs and web apps as containerized services
-- **Cloud SQL (PostgreSQL)** — our primary relational database, shared across most apps
-- **BigQuery** — analytics data warehouse, used by PAX Vault
-- **Firebase** — authentication for some apps (PAX Vault, Codex)
-- **GitHub Pages** — hosts the status page and org map
-
-### How the Pieces Connect
-
-For the broader org-level view, see the [homepage architecture section](profile/README.md#the-big-picture).
-
-```mermaid
-flowchart LR
-    subgraph apps[Applications]
-        bot[Slack Bot\nPython]
-        map[Map and Admin\nNext.js]
-        nearme[f3nearme]
-        vault[PAX Vault\nNext.js]
-        codex[The Codex\nNext.js]
-        auth[Auth Package\nTypeScript]
-    end
-
-    subgraph platform[F3 Nation Platform]
-        api[F3 Nation API\nCloud Run / Node.js]
-        orm[Drizzle ORM]
-    end
-
-    subgraph data[Data Services]
-        pg[(PostgreSQL\nCloud SQL)]
-        bq[(BigQuery)]
-    end
-
-    bot --> api
-    map --> api
-    nearme --> api
-    api --> orm --> pg
-    codex --> pg
-    vault --> bq
-    auth -. used by .-> vault
-    auth -. used by .-> codex
-```
+Only a few people have direct access to the production database. To work with F3 Nation data, use the [F3 Nation API](https://api.f3nation.com/docs) or a local database seeded by the repo's setup.
 
 ---
 
-## Data Model
+## F3 Terms You'll See in the Code
 
-To avoid duplicate maintenance, we keep the canonical data model diagram on the org homepage README: [Data Model Overview](profile/README.md#data-model-overview).
+| F3 term | Meaning | Where it lives in the data |
+|---------|---------|----------------------------|
+| **PAX** | Anyone who shows up to a workout | a user |
+| **AO** | Area of Operations: a workout group, not a physical location | an org |
+| **Region** | A group of AOs under shared leadership | an org |
+| **Q** | The person leading a workout | a user, through attendance |
+| **Beatdown** | A single workout | an event instance |
+| **Exicon** | The F3 exercise dictionary | The Codex |
+| **Lexicon** | F3 terms and definitions | The Codex |
 
-### Key Concepts
-
-| Database Term | F3 Term | Meaning |
-|------|------|---------|
-| user | **PAX** | A participant — anyone who shows up to a workout |
-| org | **AO** | Area of Operations — an organizational unit, NOT a physical location |
-| org | **Region** | A geographic grouping of AOs under shared leadership |
-| user | **Q** | The person leading a particular workout |
-| entry | **Exicon** | The F3 exercise dictionary |
-| entry | **Lexicon** | F3-specific terminology and definitions |
-
----
-
-## Repo Quick Links
-
-| Repo | Runs On |
-|------|---------|
-| [f3-nation](https://github.com/F3-Nation/f3-nation) | Cloud Run |
-| [f3-nation-slack-bot](https://github.com/F3-Nation/f3-nation-slack-bot) | Cloud Run |
-| [pax-vault](https://github.com/F3-Nation/pax-vault) | Cloud Run |
-| [f3nearme](https://github.com/F3-Nation/f3nearme) | Cloud Run |
-| [f3-nation-auth](https://github.com/F3-Nation/f3-nation-auth) | npm package |
-| [the-codex](https://github.com/F3-Nation/the-codex) | Cloud Run |
-| [f3-region-pages](https://github.com/F3-Nation/f3-region-pages) | Cloud Run |
-| [f3-status](https://github.com/F3-Nation/f3-status) | GitHub Pages |
-| [f3-org-map](https://github.com/F3-Nation/f3-org-map) | GitHub Pages |
+At its core, the data is **users** attending **event instances**, which belong to **orgs** (AOs and regions) and happen at **locations**. Recurring workouts are **events** that produce event instances. The full schema lives in the [f3-nation monorepo](https://github.com/F3-Nation/f3-nation)'s `packages/db`.
 
 ---
 
 ## Use of AI
 
-We're all doing it. And we're working on some guidelines for using it.
+Most of us work with AI assistants, and you're welcome to. The [f3-nation monorepo](https://github.com/F3-Nation/f3-nation) keeps its guidance for them in `AGENTS.md` and `docs/`, including the guardrails for security-sensitive work. You are responsible for every change you submit, whoever or whatever wrote it: read it, test it and be ready to explain it in review.
 
 ---
 
