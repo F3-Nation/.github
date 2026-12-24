@@ -1,165 +1,111 @@
 # Welcome to F3 Nation Tech 🏋️
 
-We're a volunteer group of amateur developers building the digital platform behind **[F3 Nation](https://f3nation.com)** — a national network of free, peer-led outdoor workout groups for men. Our tools help regions organize workouts, track attendance, and grow their communities.
+We're a volunteer team building the digital platform behind **[F3 Nation](https://f3nation.com)**, a national network of free, peer-led outdoor workout groups for men. Our tools help regions organize workouts, track attendance and grow their communities.
 
-**Everyone is welcome.** Whether you're a seasoned engineer or writing your first pull request, there's a place for you here.
+**Everyone is welcome.** Whether you're a seasoned engineer or writing your first pull request, there's a place for you here. Start with the [contributor guide](https://github.com/F3-Nation/.github/blob/main/README.md).
 
 ---
 
-## The Mission [of F3 Tech]
+## The Mission of F3 Tech
 
-> Modernizing the "How" to support he "Why".
+> Modernizing the "How" to support the "Why".
 
-1. Providing off-the-shelf solutions enabling efficient launches to new regions.
-1. Helping sad clowns find F3 through digital mediums.
+1. Providing off-the-shelf solutions that make it easy to launch new regions.
+1. Helping sad clowns find F3 through digital channels.
 1. Inspiring invigoration through real-time feedback and reporting on region health.
 
-Accomplishing this through:
+We do this through:
 
-1. **Unified Data:** Every tool "talks" to the others, ensuring shared data and user management across the Nation.
-1. **Unified Support**: Strong collaboration and official infrastructure promotes stability and longevity.
+1. **Unified data:** every tool talks to the others, so data and user accounts are shared across the Nation.
+1. **Unified support:** strong collaboration and official infrastructure keep the tools stable for the long run.
+
+---
+
+## Using the apps
+
+- **[apps.f3nation.com](https://apps.f3nation.com)** lists every F3 Nation app, what it does and where to find it.
+- **[help.f3nation.com](https://help.f3nation.com)** has handbooks for PAX and region admins.
 
 ---
 
 ## The Big Picture
 
+Most tools read and write one shared PostgreSQL database through the F3 Nation API, and sign people in through one F3 account.
+
 ```mermaid
 flowchart LR
-    subgraph users["👤 Users"]
-        slackUser["Slack Member"]
-        webUser["Web Visitor"]
-        leader["Region Admins"]
-    end
+    slack["Slack"] --> bot["Slack Bot"]
 
-    subgraph channels["💬 Channels"]
-        slack["Slack"]
-        web["Web"]
-    end
-
-    subgraph apps["🖥️ Applications"]
-        bot["Slack Bot"]
+    subgraph web["Web apps"]
         map["Map and Admin"]
+        regions["Region Pages"]
+        me["Profile (Me)"]
         nearme["F3 Near Me"]
+        widgets["Region website widgets"]
         vault["PAX Vault"]
         codex["The Codex"]
-        orgmap["Org Map"]
-        regions["Region Pages"]
-        status["Status Page"]
     end
 
-    subgraph platform["☁️ Platform Services"]
+    subgraph platform["Platform"]
         api["F3 Nation API"]
-        auth["SSO Auth"]
+        auth["F3 sign-in"]
+        analytics["Analytics export"]
     end
 
-    subgraph data["🗄️ Data Stores"]
-        db[("PostgreSQL")]
-        bq[("BigQuery")]
-    end
-
-    slackUser --> slack
-    leader --> slack
-    webUser --> web
-
-    slack --> bot
-    web --> map
-    web --> nearme
-    web --> vault
-    web --> codex
-    web --> orgmap
-    web --> regions
-    web --> status
-    leader --> map
+    db[("PostgreSQL")]
 
     bot --> db
     map --> api
+    regions --> api
+    me --> api
     nearme --> api
-    orgmap --> api
-    regions --> db
-    codex --> db
-    vault --> bq
+    widgets --> api
     api --> db
+    auth --> db
+    db --> analytics --> vault
 
-    auth -.-> vault
-    auth -.-> codex
+    me -.-> auth
+    vault -.-> auth
+    codex -.-> auth
 ```
 
 ---
 
 ## Repository Guide
 
-| Repo | What It Does | Tech |
-|------|-------------|------|
-| **[f3-nation](https://github.com/F3-Nation/f3-nation)** | Monorepo — API, Slackbot, interactive map, and admin tooling | TypeScript · Next.js · Drizzle ORM · Turbo |
-| **[pax-vault](https://github.com/F3-Nation/pax-vault)** | Read-only analytics dashboard — participation, leadership, and engagement insights | TypeScript · Next.js · BigQuery · Firebase Auth |
-| **[f3nearme](https://github.com/F3-Nation/f3nearme)** | Lightweight "find a workout near you" map ([f3near.me](https://f3near.me)) | TypeScript |
-| **[the-codex](https://github.com/F3-Nation/the-codex)** | The F3 Exicon (exercises) and Lexicon (terminology) — a community knowledge base | TypeScript · Next.js · NextAuth |
-| **[f3-region-pages](https://github.com/F3-Nation/f3-region-pages)** | Out-of-the-box website landing pages for regions that don't want to self-host | TypeScript · Next.js · Drizzle ORM |
-| **[f3-org-map](https://github.com/F3-Nation/f3-org-map)** | Geographic digital directory — visualizes F3's org structure on a map | TypeScript · Vite · Leaflet |
+Each repo's README explains what it does in detail and how to run it.
 
-Each repo has its own README with setup instructions. Jump in, ask questions, and don't worry about breaking things — that's what pull requests are for. For org-wide contributor guidance, see the [root .github README](../README.md).
+### Core platform
 
----
+| Repo | What it holds |
+|------|---------------|
+| **[f3-nation](https://github.com/F3-Nation/f3-nation)** | The monorepo: the F3 Nation API and database schema, F3 sign-in, the Slack bot, the map and admin tools, region pages, the profile app, the apps directory and the analytics export. Start here if you're not sure where something lives. |
 
-## Environment URLs
+### Apps with their own repo
 
-This table makes it easy for contributors to find production and staging environments in one place.
+| Repo | What it does |
+|------|--------------|
+| **[pax-vault](https://github.com/F3-Nation/pax-vault)** | Analytics for regions, AOs and leaders: participation, leadership and engagement over time |
+| **[the-codex](https://github.com/F3-Nation/the-codex)** | The Exicon (exercises) and Lexicon (F3 terms) |
+| **[f3nearme](https://github.com/F3-Nation/f3nearme)** | "Find a workout near you" at [f3near.me](https://f3near.me) |
+| **[qsource](https://github.com/F3-Nation/qsource)** | QSource, the F3 Manual of Virtuous Leadership |
+| **[help-center](https://github.com/F3-Nation/help-center)** | The handbooks at [help.f3nation.com](https://help.f3nation.com) |
+| **[f3-challenges](https://github.com/F3-Nation/f3-challenges)** | Points tracking for F3 challenges |
 
-| Repo | Production | Staging | Hosting |
-|------|------------|---------|-------|
-| **[f3-nation](https://github.com/F3-Nation/f3-nation)** | [api.f3nation.com](https://api.f3nation.com)<br>[map.f3nation.com](https://map.f3nation.com)<br>[map.f3nation.com/admin](https://map.f3nation.com/admin) | [staging.api.f3nation.com](https://staging.api.f3nation.com)<br>[staging.map.f3nation.com](https://staging.map.f3nation.com)<br>[staging.map.f3nation.com/admin](https://staging.map.f3nation.com/admin) | GCP Cloud Run |
-| **[f3nearme](https://github.com/F3-Nation/f3nearme)** | [f3near.me](https://f3near.me) | - | Firebase and Firestore |
-| **[pax-vault](https://github.com/F3-Nation/pax-vault)** | [pax-vault.f3nation.com](https://pax-vault.f3nation.com) | [staging.pax-vault.f3nation.com](https://staging.pax-vault.f3nation.com) | Firebase and GCP Big Query |
-| **[the-codex](https://github.com/F3-Nation/the-codex)** | [codex.f3nation.com](https://codex.f3nation.com) | - | Firebase |
-| **[f3-org-map](https://github.com/F3-Nation/f3-org-map)** | [org.f3nation.com](https://org.f3nation.com) | - | GitHub Pages |
-| **[f3-region-pages](https://github.com/F3-Nation/f3-region-pages)** | [regions.f3nation.com](https://regions.f3nation.com) | - | Firebase |
+### Tools for regions and data admins
 
----
+| Repo | What it does |
+|------|--------------|
+| **[Website-Widgets](https://github.com/F3-Nation/Website-Widgets)** | Copy-and-paste widgets that show F3 Nation data on a region's own website |
+| **[syncbot](https://github.com/F3-Nation/syncbot)** | A Slack app that syncs channels and threads between Slack workspaces |
+| **[f3-redirect](https://github.com/F3-Nation/f3-redirect)** | Points a region's own domain at its F3 Nation pages |
+| **[database-helpers](https://github.com/F3-Nation/database-helpers)** | Scripts and queries for the people who manage the F3 Nation database |
+| **[f3-data-migration-toolkit](https://github.com/F3-Nation/f3-data-migration-toolkit)** | Scripts that move a region's historical data into the F3 Nation database |
 
-## Tech Stack at a Glance
+### Research
 
-| Layer | Technologies |
-|-------|-------------|
-| **Frontend** | TypeScript · Next.js · React · Vite · Tailwind CSS · Leaflet |
-| **Backend** | Python (Slack Bolt) · Node.js · Next.js API Routes |
-| **Database** | PostgreSQL (Cloud SQL) · Google BigQuery |
-| **Auth** | NextAuth · Firebase · Custom SSO |
-| **Infrastructure** | Google Cloud Run · Cloud SQL · Firebase · GitHub Pages |
-| **Dev Tools** | PNPM · Turbo · Poetry · Docker |
+| Repo | What it holds |
+|------|---------------|
+| **[commz-market-assessment](https://github.com/F3-Nation/commz-market-assessment)** | The assessment of replacements for the Slack workspaces used for member messaging |
 
-* Slackbot is Python
-
----
-
-## Data Model Overview
-
-Our core data model centers around **users** attending **events** at **organizations** (regions, AOs), connected via **Slack workspaces**:
-
-```mermaid
----
-config:
-    look: handDrawn
-    theme: dark
----
-
-erDiagram
-    USERS ||--|{ ATTENDANCE : have
-    ATTENDANCE }|--|| EVENT_INSTANCES: at
-    ATTENDANCE }|..|{ ATTENDANCE_TYPES : "are of type(s)"
-    EVENT_INSTANCES }|..|| EVENTS : "part of series"
-    EVENT_INSTANCES }|..|{ EVENT_TYPES : "with type(s)"
-    EVENTS }|..|{ EVENT_TYPES : "with type(s)"
-    EVENT_INSTANCES }|--|| ORGS : "belong to"
-    EVENT_INSTANCES }|..|| LOCATIONS : "at"
-    EVENTS }|--|| ORGS : "belong to"
-    EVENTS }|..|| LOCATIONS : "at"
-    SLACK_SPACES ||..|| ORGS : "are connected to"
-    USERS ||..|{ SLACK_USERS : "have one or more"
-    SLACK_USERS }|--|| SLACK_SPACES : "belong to"
-    USERS }|..|{ ACHIEVEMENTS : "earn"
-    USERS }|..|{ ROLES : "have"
-    ROLES ||..|{ PERMISSIONS : "have"
-    ROLES }|..|{ ORGS : "in"
-    USERS }|..|{ POSITIONS : "hold"
-    POSITIONS }|..|{ ORGS : "in"
-```
+Repos whose names start with `archive-` are kept for history only.
